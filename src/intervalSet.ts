@@ -1,4 +1,4 @@
-import { IInterval, Interval, IntervalNumber, NumericValue } from "./interval";
+import { IInterval, Interval, IntervalNumber, NumericValue } from "./interval.js";
 
 /**
  * Configuration options for IntervalSet behavior.
@@ -128,11 +128,11 @@ export class IntervalSet {
    */
   static sort(intervals: Interval[]): void {
     intervals.sort((a: Interval, b: Interval): number => {
-      if (a.min.number < b.min.number) {
-        return -1;
-      } else if (a.min.number > b.min.number) {
-        return 1;
-      } else {
+      if (!Interval.areTypesCompatible(a.min.number, b.min.number)) {
+        return typeof a.min.number === "number" ? -1 : 1;
+      }
+      const comparison = Interval.compareNumeric(a.min.number, b.min.number);
+      if (comparison === 0) {
         if (a.min.isClosed && !b.min.isClosed) {
           return -1;
         } else if (!a.min.isClosed && b.min.isClosed) {
@@ -141,6 +141,7 @@ export class IntervalSet {
           return 0;
         }
       }
+      return comparison;
     });
   }
 
@@ -227,6 +228,14 @@ export class IntervalSet {
     while (i < intervals.length - 1) {
       const current = intervals[i];
       const next = intervals[i + 1];
+
+      if (
+        !Interval.areTypesCompatible(current.min.number, next.min.number) ||
+        !Interval.areTypesCompatible(current.max.number, next.max.number)
+      ) {
+        i++;
+        continue;
+      }
 
       // Check if intervals overlap or complement each other (touch with opposite closure)
       if (current.overlaps(next) || current.compliments(next)) {
@@ -359,7 +368,8 @@ export class IntervalSet {
         // if they don't overlap, create a gap interval
         if (
           !current.overlaps(next) &&
-          (current.max.number !== next.min.number || (!current.max.isClosed && !next.min.isClosed))
+          (Interval.compareNumeric(current.max.number, next.min.number) !== 0 ||
+            (!current.max.isClosed && !next.min.isClosed))
         ) {
           // Create a gap interval
           gaps.push(
@@ -485,7 +495,10 @@ export class IntervalSet {
         const next = intervals[i + 1];
 
         // Update the next interval's min if not already chained
-        if (current.max.number !== next.min.number || current.max.isClosed === next.min.isClosed) {
+        if (
+          Interval.compareNumeric(current.max.number, next.min.number) !== 0 ||
+          current.max.isClosed === next.min.isClosed
+        ) {
           next.min = new IntervalNumber(current.max.number, !current.max.isClosed);
         }
       }
@@ -495,7 +508,10 @@ export class IntervalSet {
         const current = intervals[i];
         const next = intervals[i + 1];
 
-        if (current.containsMax(next.max) || next.max.number < current.max.number) {
+        if (
+          current.containsMax(next.max) ||
+          Interval.compareNumeric(next.max.number, current.max.number) < 0
+        ) {
           intervals.splice(i + 1, 1);
           current.max = new IntervalNumber(
             current.max.number,

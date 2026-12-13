@@ -154,6 +154,17 @@ describe("range", () => {
     expect(result2).toEqual([0, 0.1, 0.2, 0.3, 0.4, 0.5]);
   });
 
+  it("iterates on scientific-notation decimals", () => {
+    const result = [...range("[0, 3e-7]", 1e-7)];
+    expect(result).toEqual([0, 1e-7, 2e-7, 3e-7]);
+  });
+
+  it("handles open and descending scientific-notation boundaries", () => {
+    expect([...range("(1e-7, 3e-7]", 1e-7)].length).toBe(2);
+    expect([...range("(1e-7, 3e-7]", 1e-7)]).toEqual([2e-7, 3e-7]);
+    expect([...range("[3e-7, 1e-7)", -1e-7)]).toEqual([3e-7, 2e-7]);
+  });
+
   it("supports custom step", () => {
     const result: NumericValue[] = [];
     for (const n of range("[0, 10)", 2)) {

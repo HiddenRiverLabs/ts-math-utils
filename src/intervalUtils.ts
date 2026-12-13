@@ -1,4 +1,4 @@
-import type { IInterval, IntervalNumber, NumericValue } from "./interval";
+import type { IInterval, IntervalNumber, NumericValue } from "./interval.js";
 
 /**
  * Interval utility helpers.
@@ -20,11 +20,22 @@ import type { IInterval, IntervalNumber, NumericValue } from "./interval";
  * @returns true if types are compatible, false otherwise
  */
 export function areTypesCompatible(a: NumericValue, b: NumericValue): boolean {
+  if (!isValidNumericValue(a) || !isValidNumericValue(b)) {
+    return false;
+  }
   const typeA = typeof a;
   const typeB = typeof b;
   const aIsInfinite = typeA === "number" && !isFinite(a as number);
   const bIsInfinite = typeB === "number" && !isFinite(b as number);
   return typeA === typeB || aIsInfinite || bIsInfinite;
+}
+
+/**
+ * Checks whether a value is a supported numeric interval endpoint.
+ * NaN is not a usable endpoint, even though it is represented as a number.
+ */
+export function isValidNumericValue(value: NumericValue): boolean {
+  return typeof value === "bigint" || (typeof value === "number" && !Number.isNaN(value));
 }
 
 /**
@@ -44,26 +55,26 @@ export function areTypesCompatible(a: NumericValue, b: NumericValue): boolean {
  * compareNumeric(5n, 5)        // Throws: "Cannot compare bigint with finite number"
  */
 export function compareNumeric(a: NumericValue, b: NumericValue): number {
-  if (typeof a === "bigint" && typeof b === "bigint") {
-    return a < b ? -1 : a > b ? 1 : 0;
+  if (!isValidNumericValue(a) || !isValidNumericValue(b)) {
+    throw new Error("Cannot compare NaN numeric values");
   }
-  if (typeof a === "number" && typeof b === "number") {
-    if (a < b) return -1;
-    if (a > b) return 1;
-    return 0;
-  }
-  if (typeof a === "bigint" && typeof b === "number") {
+  if (typeof a === "bigint") {
+    if (typeof b === "bigint") {
+      return a < b ? -1 : a > b ? 1 : 0;
+    }
     if (!isFinite(b)) {
       return b === Infinity ? -1 : 1;
     }
     throw new Error("Cannot compare bigint with finite number");
   }
-  if (typeof a === "number" && typeof b === "bigint") {
+  if (typeof b === "bigint") {
     if (!isFinite(a)) {
       return a === Infinity ? 1 : -1;
     }
     throw new Error("Cannot compare finite number with bigint");
   }
+  if (a < b) return -1;
+  if (a > b) return 1;
   return 0;
 }
 

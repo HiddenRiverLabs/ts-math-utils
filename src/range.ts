@@ -1,4 +1,4 @@
-import { Interval, IInterval, NumericValue } from "./interval";
+import { Interval, IInterval, NumericValue } from "./interval.js";
 
 /**
  * Returns an iterable generator for numbers or bigints in the interval, stepping by `step`.
@@ -7,8 +7,12 @@ import { Interval, IInterval, NumericValue } from "./interval";
 function getDecimalPlaces(x: number): number {
   if (typeof x !== "number" || !isFinite(x)) return 0;
   const s = x.toString();
-  if (!s.includes(".")) return 0;
-  return s.split(".")[1].length;
+  const [coefficient, exponentText] = s.toLowerCase().split("e");
+  const decimalPlaces = coefficient.includes(".")
+    ? coefficient.split(".")[1].length
+    : 0;
+  const exponent = exponentText === undefined ? 0 : Number(exponentText);
+  return Math.max(0, decimalPlaces - exponent);
 }
 
 /**

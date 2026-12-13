@@ -1,4 +1,4 @@
-import { areTypesCompatible as areTypesCompatibleValue, compareNumeric as compareNumericValue, parseIntervalString, } from "./intervalUtils";
+import { areTypesCompatible as areTypesCompatibleValue, compareNumeric as compareNumericValue, isValidNumericValue, parseIntervalString, } from "./intervalUtils.js";
 /**
  * Represents a numeric endpoint in an interval with an inclusivity flag.
  *
@@ -425,6 +425,10 @@ export class Interval {
      * ) // Returns [1, 10]
      */
     static mergeIntervals(a, b) {
+        if (!Interval.areTypesCompatible(a.min.number, b.min.number) ||
+            !Interval.areTypesCompatible(a.max.number, b.max.number)) {
+            throw new Error(`Cannot merge intervals with incompatible numeric types. [${a.toString()}] and [${b.toString()}] use different finite number types.`);
+        }
         // Check if they overlap or complement each other (touch with opposite closure)
         const canMerge = a.overlaps(b) || a.compliments(b);
         if (!canMerge) {
@@ -531,8 +535,8 @@ export class Interval {
      * Interval.validInterval({ a: new IntervalNumber(5, false), b: new IntervalNumber(5, false) }) // false (empty)
      */
     static validInterval(interval) {
-        const aIsValid = typeof interval.a.number === "number" || typeof interval.a.number === "bigint";
-        const bIsValid = typeof interval.b.number === "number" || typeof interval.b.number === "bigint";
+        const aIsValid = isValidNumericValue(interval.a.number);
+        const bIsValid = isValidNumericValue(interval.b.number);
         return (aIsValid &&
             bIsValid &&
             areTypesCompatibleValue(interval.a.number, interval.b.number) &&

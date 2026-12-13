@@ -674,6 +674,21 @@ describe("IntervalSet", () => {
       expect(intervals[0].toString()).toBe("[1, 10]");
     });
 
+    it("should keep incompatible finite number and bigint intervals separate", () => {
+      const intervalSet = new IntervalSet({
+        intervals: [
+          { a: new IntervalNumber(1n), b: new IntervalNumber(10n) },
+          { a: new IntervalNumber(1), b: new IntervalNumber(10) },
+        ],
+      });
+
+      expect(intervalSet.intervals).toHaveLength(2);
+      expect(intervalSet.intervals.map((interval) => interval.toString())).toEqual([
+        "[1, 10]",
+        "[1n, 10n]",
+      ]);
+    });
+
     it("should not merge bigint intervals when mergeAddedInterval is false", () => {
       const intervalSet = new IntervalSet({ options: { mergeAddedInterval: false } });
       intervalSet.addInterval({ a: new IntervalNumber(1n), b: new IntervalNumber(5n) });

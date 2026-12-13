@@ -2,6 +2,7 @@
 import {
   areTypesCompatible,
   compareNumeric,
+  isValidNumericValue,
   parseNumericString,
   parseIntervalString,
 } from "../src/intervalUtils";
@@ -10,6 +11,17 @@ describe("intervalUtils", () => {
   it("areTypesCompatible allows Infinity with bigint and number", () => {
     expect(areTypesCompatible(5, Infinity)).toBe(true);
     expect(areTypesCompatible(5n, Infinity)).toBe(true);
+  });
+
+  it("rejects NaN as a numeric value or compatible endpoint", () => {
+    expect(isValidNumericValue(NaN)).toBe(false);
+    expect(areTypesCompatible(NaN, 5)).toBe(false);
+  });
+
+  it("parses special and scientific numeric strings", () => {
+    expect(parseNumericString("Infinity")).toBe(Infinity);
+    expect(parseNumericString("-Infinity")).toBe(-Infinity);
+    expect(parseNumericString("1e-7")).toBe(1e-7);
   });
 
   it("compareNumeric throws when bigint compared with finite number", () => {

@@ -918,6 +918,14 @@ describe("Interval", () => {
         false,
       );
     });
+
+    it("should reject NaN endpoints", () => {
+      expect(Interval.validInterval({ a: new IntervalNumber(NaN), b: new IntervalNumber(5) })).toBe(
+        false,
+      );
+      expect(() => new Interval("[NaN, 5]")).toThrow("Invalid numeric string");
+      expect(() => Interval.compareNumeric(NaN, 5)).toThrow("Cannot compare NaN numeric values");
+    });
   });
 
   describe("intervalType", () => {

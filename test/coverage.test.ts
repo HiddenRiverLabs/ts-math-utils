@@ -28,8 +28,10 @@ describe("coverage targets", () => {
     expect(set.intervals.length).toBe(0);
   });
 
-  it("compareNumeric returns 0 for unexpected types", () => {
-    expect(compareNumeric(null as any, undefined as any)).toBe(0);
+  it("compareNumeric rejects unexpected values", () => {
+    expect(() => compareNumeric(null as any, undefined as any)).toThrow(
+      "Cannot compare NaN numeric values",
+    );
   });
 
   it("range throws for non-integer start when step is bigint", () => {

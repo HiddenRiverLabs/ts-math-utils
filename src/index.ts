@@ -1,3 +1,3 @@
-export * from "./interval";
-export * from "./intervalSet";
-export * from "./range";
+export * from "./interval.js";
+export * from "./intervalSet.js";
+export * from "./range.js";

@@ -2,7 +2,7 @@
 
 ![Jest](https://img.shields.io/badge/tested_with-jest-99424f.svg)
 ![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)
-![Version](https://img.shields.io/badge/version-2.2.1-blue.svg)
+![Version](https://img.shields.io/badge/version-2.2.2-blue.svg)
 
 Math-based objects not included in JS, built in TS.
 
@@ -36,6 +36,7 @@ The `Interval` class represents a mathematical interval with flexible endpoints 
 - Create an `Interval` from an `IInterval` object or a string in mathematical notation (e.g., `[1, 5)`, `(2, 10]`).
 - Endpoints can be open or closed (`[]` for inclusive, `()` for exclusive).
 - Supports infinite endpoints (`-Infinity`, `Infinity`).
+- Rejects `NaN` endpoints and invalid numeric comparisons.
 - `.toString()` returns the interval in mathematical notation.
 - Static methods:
   - `Interval.validInterval(x: IInterval)` — Validates an IInterval type.
@@ -130,6 +131,7 @@ The `range()` function creates an iterable for a specified `IInterval` with a co
 - Loop forever by passing `Infinity` as the ending endpoint.
 - The starting endpoint must be finite.
 - If either endpoint is bigint, all values are evaluated and yielded as bigint.
+- Supports decimal steps and endpoints written in scientific notation, such as `1e-7`.
 - The step sign is ignored; iteration direction is always determined by the interval's `a` → `b` endpoint order.
 
 ## Example Usage
