@@ -1,4 +1,4 @@
-import type { IInterval, IntervalNumber, NumericValue } from "./interval.js";
+import type { IInterval, IntervalNumber, NumericValue } from "./interval.ts";
 
 /**
  * Interval utility helpers.

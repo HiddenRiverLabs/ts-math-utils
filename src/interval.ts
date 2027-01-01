@@ -3,7 +3,7 @@ import {
   compareNumeric as compareNumericValue,
   isValidNumericValue,
   parseIntervalString,
-} from "./intervalUtils.js";
+} from "./intervalUtils.ts";
 
 /**
  * Represents a numeric value (number or bigint).

@@ -1,4 +1,4 @@
-import { Interval, IInterval, NumericValue } from "./interval.js";
+import { Interval, type IInterval, type NumericValue } from "./interval.ts";
 
 /**
  * Returns an iterable generator for numbers or bigints in the interval, stepping by `step`.

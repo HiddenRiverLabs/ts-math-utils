@@ -1,4 +1,4 @@
-import { IInterval, Interval, IntervalNumber, NumericValue } from "./interval.js";
+import { type IInterval, Interval, IntervalNumber, type NumericValue } from "./interval.ts";
 
 /**
  * Configuration options for IntervalSet behavior.
@@ -425,7 +425,8 @@ export class IntervalSet {
         continue;
       }
 
-      if (overlappingInterval.contains(intervalObject)) {
+      // Only split when both ends survive. A shared endpoint may need just a trim.
+      if (!gapContainsMin && !gapContainsMax) {
         intervalsToRemove.add(overlappingInterval);
         intervalsToAdd.push(
           new Interval({
