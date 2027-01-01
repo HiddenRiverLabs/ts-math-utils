@@ -365,7 +365,8 @@ export class IntervalSet {
                 intervalsToRemove.add(overlappingInterval);
                 continue;
             }
-            if (overlappingInterval.contains(intervalObject)) {
+            // Only split when both ends survive. A shared endpoint may need just a trim.
+            if (!gapContainsMin && !gapContainsMax) {
                 intervalsToRemove.add(overlappingInterval);
                 intervalsToAdd.push(new Interval({
                     a: overlappingInterval.min,
